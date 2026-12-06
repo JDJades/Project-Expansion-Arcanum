@@ -14,6 +14,7 @@ public final class JeiRecipeTransferButtonSupport {
         return GoetyJeiRecipeTypes.isSupported(uid)
                 || (ModList.get().isLoaded("ars_nouveau") && ArsNouveauJeiRecipeTypes.isSupported(uid))
                 || (ModList.get().isLoaded("botania") && BotaniaJeiRecipeTypes.isSupported(uid))
-                || (ModList.get().isLoaded("create") && CreateJeiRecipeTypes.isSupported(uid));
+                || (ModList.get().isLoaded("create") && CreateJeiRecipeTypes.isSupported(uid))
+                || TerraCurioRecipeTransferHandler.isSupportedType(uid);
     }
 }

@@ -13,6 +13,7 @@ import com.wjx.forge.projectexa.integrations.jei.CreateRecipeTransferHandler;
 import com.wjx.forge.projectexa.integrations.jei.GoetyJeiRecipeTypes;
 import com.wjx.forge.projectexa.integrations.jei.GoetyRecipeTransferHandler;
 import com.wjx.forge.projectexa.integrations.jei.GoetyRitualTransferHandler;
+import com.wjx.forge.projectexa.integrations.jei.TerraCurioRecipeTransferHandler;
 import mezz.jei.api.constants.RecipeTypes;
 import mezz.jei.api.recipe.category.IRecipeCategory;
 import net.minecraft.resources.ResourceLocation;
@@ -62,6 +63,8 @@ public class JeiRecipeTransferManagerMixin {
             return Optional.of(BotaniaRecipeTransferHandler.INSTANCE);
         } else if (ModList.get().isLoaded("create") && CreateJeiRecipeTypes.isSupported(recipeType)) {
             return Optional.of(CreateRecipeTransferHandler.INSTANCE);
+        } else if (TerraCurioRecipeTransferHandler.isSupportedType(recipeType)) {
+            return Optional.of(TerraCurioRecipeTransferHandler.INSTANCE);
         }
         return handler;
     }

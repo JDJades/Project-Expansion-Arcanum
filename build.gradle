@@ -111,6 +111,11 @@ tasks.named('processResources').configure {
 }
 
 repositories {
+    flatDir {
+        name = "Local RSI fork"
+        dirs file('../rs_integration_forked/build/libs')
+        content { includeModule 'rsi-fork', 'rs_integration' }
+    }
     mavenCentral {
         content { includeGroup "io.github.llamalad7" }
     }
@@ -187,12 +192,14 @@ dependencies {
     runtimeOnly fg.deobf("dev.ftb.mods:ftb-teams-forge:${getProperty("ftbTeamsVersion")}") { transitive = false }
     runtimeOnly fg.deobf("dev.architectury:architectury-forge:${getProperty("architecturyVersion")}") { transitive = false }
     runtimeOnly fg.deobf("curse.maven:refined-storage-243076:${getProperty("refinedStorageVersion")}")
-    def rsiDependency = "maven.modrinth:vtvveeqA:${getProperty("rsiVersion")}"
+    def rsiDependency = "rsi-fork:rs_integration:1.6.2-apiTest2"
     compileOnly fg.deobf(rsiDependency)
     runtimeOnly fg.deobf(rsiDependency)
 
     compileOnly fg.deobf("top.theillusivec4.curios:curios-forge:${getProperty("curiosVersion")}:api")
     runtimeOnly fg.deobf("top.theillusivec4.curios:curios-forge:${getProperty("curiosVersion")}")
+    compileOnly fg.deobf("maven.modrinth:cylFY5iL:${getProperty("terraCurioVersion")}")
+    runtimeOnly fg.deobf("maven.modrinth:cylFY5iL:${getProperty("terraCurioVersion")}")
     runtimeOnly fg.deobf("curse.maven:no-chat-reports-634062:${getProperty("ncrVersion")}")
     compileOnly fg.deobf("mezz.jei:jei-${getProperty("minecraft_version")}-common-api:${getProperty("jeiVersion")}")
     compileOnly fg.deobf("mezz.jei:jei-${getProperty("minecraft_version")}-forge-api:${getProperty("jeiVersion")}")

@@ -691,6 +691,7 @@
   "jei.projectexa.ars_nouveau.transmute": "从奥术转化桌转化缺失的新生魔艺配方材料",
   "jei.projectexa.botania.transmute": "从奥术转化桌转化缺失的植物魔法配方材料",
   "jei.projectexa.create.transmute": "从奥术转化桌转化缺失的机械动力配方材料",
+  "jei.projectexa.terra_curio.transmute": "从奥术转化桌转化缺失的工匠作坊配方材料",
   "gui.projectexa.tacz.transmute": "从奥术转化桌转化配方材料",
   "gui.projectexa.tacz.transmute.tooltip": "从奥术转化桌转化当前配方的材料",
   "gui.projectexa.forgematica.transmute": "转化缺失材料",

@@ -18,6 +18,7 @@ import com.wjx.forge.projectexa.net.packets.to_server.PacketGoetyRecipeTransmuta
 import com.wjx.forge.projectexa.net.packets.to_server.PacketArsNouveauRecipeTransmutation;
 import com.wjx.forge.projectexa.net.packets.to_server.PacketBotaniaRecipeTransmutation;
 import com.wjx.forge.projectexa.net.packets.to_server.PacketCreateRecipeTransmutation;
+import com.wjx.forge.projectexa.net.packets.to_server.PacketTerraCurioRecipeTransmutation;
 import com.wjx.forge.projectexa.net.packets.to_server.PacketForgematicaTransmute;
 import com.wjx.forge.projectexa.net.packets.to_server.PacketOpenArcaneTransmutationTablet;
 import com.wjx.forge.projectexa.net.packets.to_server.PacketOpenArcaneTransmutationTabletWithRecipe;
@@ -42,7 +43,7 @@ import java.util.function.Function;
 @SuppressWarnings("unused")
 public class PacketHandler {
 
-    private static final String PROTOCOL_VERSION = Integer.toString(20);
+    private static final String PROTOCOL_VERSION = Integer.toString(21);
     private static final SimpleChannel HANDLER = NetworkRegistry.ChannelBuilder
             .named(Main.rl("primary"))
             .clientAcceptedVersions(PROTOCOL_VERSION::equals)
@@ -89,6 +90,7 @@ public class PacketHandler {
         registerServerToClient(PacketEmcPricingPage.class, PacketEmcPricingPage::decode);
         registerServerToClient(PacketEmcPricingPreview.class, PacketEmcPricingPreview::decode);
         registerServerToClient(PacketEmcPricingReload.class, PacketEmcPricingReload::decode);
+        registerClientToServer(PacketTerraCurioRecipeTransmutation.class, PacketTerraCurioRecipeTransmutation::decode);
     }
 
     private static <MSG extends IPacket> void registerClientToServer(Class<MSG> type, Function<FriendlyByteBuf, MSG> decoder) {
