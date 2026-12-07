@@ -20,6 +20,7 @@
 		"KnowledgeClearPKTMixin",
 		"UpdateTransmutationTargetsPktMixin",
 		"TransmutationInventoryAccessor",
+		"TransmutationEmcSearchMixin",
 		"TransmutationMappingSyncMixin",
 		"JeiRecipeTransferManagerMixin",
 		"JeiCommandUtilAccessor",
@@ -30,7 +31,8 @@
 		"JeiRecipeTransferButtonControllerMixin",
 		"JeiRecipeTransferButtonLegacyMixin",
 		"TaczGunHudEmcWarehouseMixin",
-		"TaczGunSmithTableScreenMixin"
+		"TaczGunSmithTableScreenMixin",
+		"TransmutationQuickMoveInputMixin"
 	],
 	"mixins": [
 		"Ae2StorageCountMixin",
@@ -53,6 +55,7 @@
 		"TouhouLittleMaidEmcWarehouseMixin",
 		"TomeMixin",
 		"ToolHelperMixin",
+		"TransmutationContainerMixin",
 		"TaczGunSmithTableMenuAccessor"
 	],
 	"injectors": {

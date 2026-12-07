@@ -1,6 +1,7 @@
 package com.wjx.forge.projectexa.gui.container;
 
 import com.wjx.forge.projectexa.mixin.TransmutationInventoryAccessor;
+import com.wjx.forge.projectexa.util.EmcSearchRange;
 import moze_intel.projecte.api.ItemInfo;
 import moze_intel.projecte.emc.FuelMapper;
 import moze_intel.projecte.emc.nbt.NBTManager;
@@ -31,6 +32,7 @@ public final class ArcaneTransmutationInventory extends TransmutationInventory {
     private int[] materialIndices = new int[0];
     private int[] fuelIndices = new int[0];
     private String cachedFilter;
+    private EmcSearchRange emcRange;
     private ItemInfo cachedLock;
     private int remainingKnowledge;
 
@@ -84,10 +86,10 @@ public final class ArcaneTransmutationInventory extends TransmutationInventory {
         ItemStack lockStack = getStackInSlot(8);
         ItemInfo lock = lockStack.isEmpty() ? null : NBTManager.getPersistentInfo(ItemInfo.fromStack(lockStack));
         if (!Objects.equals(cachedFilter, filter) || !Objects.equals(cachedLock, lock)) {
+            emcRange = EmcSearchRange.parse(filter);
             List<KnownItem> matches = new ArrayList<>();
             for (KnownItem item : sortedKnowledge) {
-                if (!item.info().equals(lock) && (filter.isEmpty()
-                        || ((TransmutationInventoryAccessor) (Object) this).projectexa$matchesFilter(item.info()))) {
+                if (!item.info().equals(lock) && matchesFilter(item)) {
                     matches.add(item);
                 }
             }
@@ -115,10 +117,12 @@ public final class ArcaneTransmutationInventory extends TransmutationInventory {
         BigInteger available = getAvailableEmc();
         long limit = available.signum() <= 0 ? 0
                 : available.compareTo(BigInteger.valueOf(Long.MAX_VALUE)) >= 0 ? Long.MAX_VALUE : available.longValue();
+        boolean showLockedItem = false;
         if (lock != null) {
             long lockValue = EMCHelper.getEmcValue(lock);
             if (available.compareTo(BigInteger.valueOf(lockValue)) < 0) return;
             limit = Math.min(limit, lockValue);
+            showLockedItem = (emcRange == null || emcRange.contains(lockValue)) && provider.hasKnowledge(lock);
         }
 
         // The list is sorted by descending EMC. Affordability only changes its start index.
@@ -137,13 +141,18 @@ public final class ArcaneTransmutationInventory extends TransmutationInventory {
 
         int materialSlot = 0;
         int fuelSlot = 0;
-        if (lock != null && provider.hasKnowledge(lock)) {
+        if (showLockedItem) {
             ItemStack stack = lock.createStack();
             if (FuelMapper.isStackFuel(stack)) outputs.setStackInSlot(MATERIAL_SLOTS + fuelSlot++, stack);
             else outputs.setStackInSlot(materialSlot++, stack);
         }
         fillOutputs(materialIndices, start, materialSlot, MATERIAL_SLOTS);
         fillOutputs(fuelIndices, start, MATERIAL_SLOTS + fuelSlot, MATERIAL_SLOTS + FUEL_SLOTS);
+    }
+
+    private boolean matchesFilter(KnownItem item) {
+        if (emcRange != null) return emcRange.contains(item.value());
+        return filter.isEmpty() || ((TransmutationInventoryAccessor) (Object) this).projectexa$matchesFilter(item.info());
     }
 
     private void fillOutputs(int[] indices, int start, int slot, int endSlot) {

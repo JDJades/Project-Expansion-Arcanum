@@ -487,6 +487,8 @@
   "gui.projectexa.config.infinite_steak_cost.desc": "“无限”牛排的食用成本。",
   "gui.projectexa.config.persist_enchanted_books_only": "仅保留附魔书",
   "gui.projectexa.config.persist_enchanted_books_only.desc": "如果ProjectE的processors.EnchantmentProcessor.persistent选项只包括附魔书。",
+  "gui.projectexa.config.protect_enchanted_shift_transfers": "保护 Shift 转移的附魔物品",
+  "gui.projectexa.config.protect_enchanted_shift_transfers.desc": "在 ProjectE 转化桌、便携转化桌和奥术转化桌中，Shift 点击附魔物品会将其放入卡莱恩能量之星使用的输入槽。放不下的物品留在背包。按住 Ctrl 再 Shift 点击可临时绕过保护。",
   "gui.projectexa.config.enable_learned_tooltip": "已学习物品提示框",
   "gui.projectexa.config.enable_learned_tooltip.desc": "在可学习的物品提示框上显示✓，说明该物品已被学习。注：ProjectE的client.shiftEmcToolTips也适用于此。",
   "gui.projectexa.config.alchemical_collection_sound": "炼金收集声音",

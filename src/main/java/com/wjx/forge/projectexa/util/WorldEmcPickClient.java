@@ -1,7 +1,7 @@
 package com.wjx.forge.projectexa.util;
 
 import com.wjx.forge.projectexa.Main;
-import com.wjx.forge.projectexa.config.JeiEmcClientState;
+import com.wjx.forge.projectexa.config.EmcClientState;
 import com.wjx.forge.projectexa.net.packets.to_server.PacketOpenArcaneTransmutationTablet;
 import com.wjx.forge.projectexa.net.PacketHandler;
 import com.wjx.forge.projectexa.net.packets.to_server.PacketWorldEmcPick;
@@ -30,7 +30,7 @@ public final class WorldEmcPickClient {
     }
 
     private static boolean canPick(Minecraft mc) {
-        return JeiEmcClientState.isWorldPickEnabled() && mc.screen == null && mc.player != null && mc.level != null
+        return EmcClientState.isWorldPickEnabled() && mc.screen == null && mc.player != null && mc.level != null
                 && !mc.player.isCreative() && !mc.player.isSpectator()
                 && PacketOpenArcaneTransmutationTablet.hasTablet(mc.player);
     }

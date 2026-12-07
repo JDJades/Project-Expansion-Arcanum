@@ -28,6 +28,7 @@ import com.wjx.forge.projectexa.net.packets.to_server.PacketWorldEmcPick;
 import com.wjx.forge.projectexa.net.packets.to_server.PacketJeiCreativeCursorAck;
 import com.wjx.forge.projectexa.net.packets.to_server.PacketTaczTransmutation;
 import com.wjx.forge.projectexa.net.packets.to_server.PacketRsiEmcEstimate;
+import com.wjx.forge.projectexa.net.packets.to_server.PacketTransmutationQuickMove;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.common.util.FakePlayer;
@@ -43,7 +44,7 @@ import java.util.function.Function;
 @SuppressWarnings("unused")
 public class PacketHandler {
 
-    private static final String PROTOCOL_VERSION = Integer.toString(21);
+    private static final String PROTOCOL_VERSION = Integer.toString(23);
     private static final SimpleChannel HANDLER = NetworkRegistry.ChannelBuilder
             .named(Main.rl("primary"))
             .clientAcceptedVersions(PROTOCOL_VERSION::equals)
@@ -80,7 +81,7 @@ public class PacketHandler {
         registerClientToServer(PacketJeiTransmute.class, PacketJeiTransmute::decode);
         registerClientToServer(PacketJeiCreativeCursorAck.class, PacketJeiCreativeCursorAck::decode);
         registerServerToClient(PacketJeiCreativeCursor.class, PacketJeiCreativeCursor::decode);
-        registerServerToClient(PacketJeiEmcConfig.class, PacketJeiEmcConfig::decode);
+        registerServerToClient(PacketEmcConfig.class, PacketEmcConfig::decode);
         registerClientToServer(PacketWorldEmcPick.class, PacketWorldEmcPick::decode);
         registerServerToClient(PacketWorldPickRsiFailure.class, PacketWorldPickRsiFailure::decode);
         registerClientToServer(PacketArcaneSmithingTransfer.class, PacketArcaneSmithingTransfer::decode);
@@ -91,6 +92,7 @@ public class PacketHandler {
         registerServerToClient(PacketEmcPricingPreview.class, PacketEmcPricingPreview::decode);
         registerServerToClient(PacketEmcPricingReload.class, PacketEmcPricingReload::decode);
         registerClientToServer(PacketTerraCurioRecipeTransmutation.class, PacketTerraCurioRecipeTransmutation::decode);
+        registerClientToServer(PacketTransmutationQuickMove.class, PacketTransmutationQuickMove::decode);
     }
 
     private static <MSG extends IPacket> void registerClientToServer(Class<MSG> type, Function<FriendlyByteBuf, MSG> decoder) {

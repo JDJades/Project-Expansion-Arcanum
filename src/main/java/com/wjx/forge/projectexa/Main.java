@@ -8,7 +8,7 @@ import com.wjx.forge.projectexa.integrations.rsi.RsiEmcMaterialSource;
 import com.wjx.forge.projectexa.integrations.rsi.RsiItemRetrieval;
 import com.wjx.forge.projectexa.item.ItemPersonalEmcWarehouse;
 import com.wjx.forge.projectexa.net.PacketHandler;
-import com.wjx.forge.projectexa.net.packets.to_client.PacketJeiEmcConfig;
+import com.wjx.forge.projectexa.net.packets.to_client.PacketEmcConfig;
 import com.wjx.forge.projectexa.registries.*;
 import com.wjx.forge.projectexa.util.*;
 import moze_intel.projecte.integration.IntegrationHelper;
@@ -41,8 +41,7 @@ public class Main {
     @SuppressWarnings("unused")
     public static final org.apache.logging.log4j.Logger Logger = LogManager.getLogger();
 
-    private Boolean lastJeiEmcSetting;
-    private Boolean lastWorldEmcPickSetting;
+    private PacketEmcConfig lastEmcConfig;
 
     public Main(FMLJavaModLoadingContext context) {
         PacketHandler.register();
@@ -79,20 +78,22 @@ public class Main {
 
     private void onPlayerLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
-            PacketHandler.sendTo(new PacketJeiEmcConfig(Config.enableJeiEmcRetrieval.get(), Config.enableWorldEmcPick.get()), player);
+            PacketHandler.sendTo(currentEmcConfig(), player);
         }
+    }
+
+    private static PacketEmcConfig currentEmcConfig() {
+        return new PacketEmcConfig(Config.enableJeiEmcRetrieval.get(), Config.enableWorldEmcPick.get(),
+                Config.protectEnchantedShiftTransfers.get());
     }
 
     private void serverTick(TickEvent.ServerTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
-        boolean jeiEmcEnabled = Config.enableJeiEmcRetrieval.get();
-        boolean worldPickEnabled = Config.enableWorldEmcPick.get();
-        if (lastJeiEmcSetting == null || lastJeiEmcSetting != jeiEmcEnabled
-                || lastWorldEmcPickSetting == null || lastWorldEmcPickSetting != worldPickEnabled) {
-            lastJeiEmcSetting = jeiEmcEnabled;
-            lastWorldEmcPickSetting = worldPickEnabled;
+        PacketEmcConfig emcConfig = currentEmcConfig();
+        if (!emcConfig.equals(lastEmcConfig)) {
+            lastEmcConfig = emcConfig;
             for (ServerPlayer player : event.getServer().getPlayerList().getPlayers()) {
-                PacketHandler.sendTo(new PacketJeiEmcConfig(jeiEmcEnabled, worldPickEnabled), player);
+                PacketHandler.sendTo(emcConfig, player);
             }
         }
         AlchemicalCollectionCollector.process();

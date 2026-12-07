@@ -55,6 +55,11 @@ public final class StoneTableHelper {
             return knownItems;
         }
 
+        EmcSearchRange emcRange = EmcSearchRange.parse(filter);
+        if (emcRange != null) {
+            return knownItems.stream().filter(stack -> emcRange.contains(IEMCProxy.INSTANCE.getValue(stack))).toList();
+        }
+
         boolean modFilter = filter.charAt(0) == '@';
         String query = modFilter ? filter.substring(1) : filter;
         boolean jecLoaded = !modFilter && ModList.get().isLoaded("jecharacters");

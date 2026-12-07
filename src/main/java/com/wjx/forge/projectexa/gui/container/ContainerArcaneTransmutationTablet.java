@@ -469,6 +469,10 @@ public class ContainerArcaneTransmutationTablet extends PEHandContainer {
 
     private ItemStack quickMovePlayerItem(Player player, Slot slot) {
         ItemStack slotStack = slot.getItem();
+        if (TransmutationShiftProtection.protects(player, slot)) {
+            return TransmutationShiftProtection.moveToInputSlots(player, slot, inputSlots);
+        }
+
         ItemStack stackToInsert = slotStack;
         if (stackToInsert.getCapability(PECapabilities.EMC_HOLDER_ITEM_CAPABILITY).isPresent()) {
             stackToInsert = insertItem(inputSlots, stackToInsert, true);
