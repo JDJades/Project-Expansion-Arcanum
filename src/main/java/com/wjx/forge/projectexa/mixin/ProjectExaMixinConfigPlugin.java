@@ -52,7 +52,8 @@ public final class ProjectExaMixinConfigPlugin implements IMixinConfigPlugin {
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
         if (mixinClassName.endsWith(".Ae2StorageCountMixin")) {
-            return hasMethod(targetClassName, "add", "(Lappeng/api/stacks/AEKey;J)V");
+            return hasMethod(targetClassName, "add", "(Lappeng/api/stacks/AEKey;J)V")
+                    && hasMethod(targetClassName, "get", "(Lappeng/api/stacks/AEKey;)J");
         }
         if (mixinClassName.endsWith(".ProjectEEmcIntegrationDiscoveryMixin")) {
             return ProjectEIntegrationExtension.isLoaded();
