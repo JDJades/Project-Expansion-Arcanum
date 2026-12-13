@@ -65,6 +65,10 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
 def recipeTransferGameTests = providers.gradleProperty('recipeTransferGameTests').isPresent()
 def taczGameTests = providers.gradleProperty('taczGameTests').isPresent()
+def sunExposureGameTests = providers.gradleProperty('sunExposureGameTests').isPresent()
+if (sunExposureGameTests) {
+    sourceSets.main.java.srcDir 'src/sunExposureGameTest/java'
+}
 if (recipeTransferGameTests) {
     sourceSets.main.java.srcDir 'src/recipeTransferGameTest/java'
 }
@@ -113,6 +117,10 @@ neoForge {
         gameTestServer {
             type = "gameTestServer"
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            if (sunExposureGameTests) {
+                gameDirectory = layout.buildDirectory.dir('sun-exposure-gametest')
+                systemProperty 'neoforge.enabledGameTestNamespaces', 'minecraft'
+            }
             if (recipeTransferGameTests) {
                 gameDirectory = layout.buildDirectory.dir('recipe-transfer-gametest')
                 systemProperty 'neoforge.enabledGameTestNamespaces', 'minecraft'

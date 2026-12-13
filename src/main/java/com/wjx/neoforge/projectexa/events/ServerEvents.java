@@ -13,15 +13,11 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.HitResult;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.Set;
 
 @EventBusSubscriber(modid = Main.MOD_ID)
 public class ServerEvents {
@@ -69,53 +65,36 @@ public class ServerEvents {
     }
 
     private static void handleSunExposure(ServerTickEvent.Post event, ServerPlayer player) {
-        int protectionAmount = SunExposureHelper.getProtectionAmount(player);
-        Set<SunExposureTimer> toRemove = new HashSet<>();
-        HitResult result = player.pick(10.0f, 0.0f, false);
-        DamageSources damage = DamageSources.fromServer(event.getServer());
-        if(result instanceof BlockHitResult hit) {
-            Block block = player.level().getBlockState(hit.getBlockPos()).getBlock();
-            if (block instanceof BlockCompactSun) {
-                SunExposureTimer timer = SunExposureTimer.addOrIncrement(player, block);
-                if (timer.over()) {
-                    if(protectionAmount < 100) {
-                        player.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 50, 0, false, false));
-                        // we don't want them taking fire damage while looking
-                        player.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 2, 0, false, false));
-                        player.setRemainingFireTicks(2);
-                        if(timer.time() % 15 == 0) {
-                            float playerMaxHealth = player.getMaxHealth();
-                            // deal 40% of the player's max health (4 hearts for 20) in damage every 15 ticks
-                            player.hurt(damage.stareAtSun(), playerMaxHealth * 0.4f);
-                        }
-                        AdvancementHolder advancement = event.getServer().getAdvancements().get(Advancements.BLINDED_BY_THE_LIGHT);
-                        if (advancement != null) {
-                            player.getAdvancements().award(advancement, "blinded_by_the_light");
-                        }
-                    }
-                }
-            } else {
-                for (SunExposureTimer timer : timers) {
-                    if (timer.player == player) {
-                        toRemove.add(timer);
-                    }
-                }
+        Block block = SunExposureRay.pick(player);
+        if (!(block instanceof BlockCompactSun)) {
+            boolean applyEffects = false;
+            for (var iterator = timers.iterator(); iterator.hasNext();) {
+                SunExposureTimer timer = iterator.next();
+                if (timer.player != player) continue;
+                applyEffects |= timer.over();
+                iterator.remove();
             }
-        } else {
-            for (SunExposureTimer timer : timers) {
-                if (timer.player == player) {
-                    toRemove.add(timer);
-                }
-            }
-        }
-
-        if (!toRemove.isEmpty()) {
-            boolean applyEffects = toRemove.stream().anyMatch(SunExposureTimer::over);
-            timers.removeAll(toRemove);
             if (applyEffects) {
                 int fireTime = getFireTime(player);
                 if (fireTime != 0) player.setRemainingFireTicks(fireTime);
             }
+            return;
+        }
+
+        SunExposureTimer timer = SunExposureTimer.addOrIncrement(player, block);
+        if (!timer.over() || SunExposureHelper.getProtectionAmount(player) >= 100) return;
+
+        player.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 50, 0, false, false));
+        // Prevent fire damage while looking at the sun.
+        player.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 2, 0, false, false));
+        player.setRemainingFireTicks(2);
+        if (timer.time() % 15 == 0) {
+            DamageSources damage = DamageSources.fromServer(event.getServer());
+            player.hurt(damage.stareAtSun(), player.getMaxHealth() * 0.4f);
+        }
+        AdvancementHolder advancement = event.getServer().getAdvancements().get(Advancements.BLINDED_BY_THE_LIGHT);
+        if (advancement != null) {
+            player.getAdvancements().award(advancement, "blinded_by_the_light");
         }
     }
 
