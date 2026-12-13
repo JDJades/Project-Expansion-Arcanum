@@ -36,11 +36,15 @@ public final class RsiCraftingKnowledge {
             if (cleanStack.isEmpty() || IEMCProxy.INSTANCE.getValue(cleanStack) <= 0) continue;
             ItemInfo raw = ItemInfo.fromStack(stack);
             ItemInfo clean = ItemInfo.fromStack(cleanStack);
-            if (!visited.add(clean) || provider.hasKnowledge(clean)) continue;
-            if (!MinecraftForge.EVENT_BUS.post(new PlayerAttemptLearnEvent(player, raw, clean))
-                    && provider.addKnowledge(clean)) {
-                provider.syncKnowledgeChange(player, clean, true);
-            }
+            if (visited.add(clean)) learnAndSync(player, provider, raw, clean);
+        }
+    }
+
+    static void learnAndSync(ServerPlayer player, IKnowledgeProvider provider, ItemInfo raw, ItemInfo persistent) {
+        if (!provider.hasKnowledge(persistent)
+                && !MinecraftForge.EVENT_BUS.post(new PlayerAttemptLearnEvent(player, raw, persistent))
+                && provider.addKnowledge(persistent)) {
+            provider.syncKnowledgeChange(player, persistent, true);
         }
     }
 }
