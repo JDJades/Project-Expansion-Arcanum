@@ -223,6 +223,7 @@ dependencies {
 
     compileOnly fg.deobf("curse.maven:timeless-and-classics-zero-1028108:${getProperty("taczVersion")}")
     runtimeOnly fg.deobf("curse.maven:timeless-and-classics-zero-1028108:${getProperty("taczVersion")}")
+    compileOnly fg.deobf("curse.maven:touhou-little-maid-355044:${getProperty("touhouLittleMaidVersion")}")
     runtimeOnly fg.deobf("curse.maven:touhou-little-maid-355044:${getProperty("touhouLittleMaidVersion")}")
     runtimeOnly fg.deobf("curse.maven:farmers-delight-398521:8765179")
 

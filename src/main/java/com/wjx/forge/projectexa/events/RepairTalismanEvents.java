@@ -1,6 +1,6 @@
 package com.wjx.forge.projectexa.events;
 
-import com.wjx.forge.projectexa.Main;
+import com.github.tartaricacid.touhoulittlemaid.api.event.MaidTickEvent;
 import moze_intel.projecte.api.capabilities.PECapabilities;
 import moze_intel.projecte.config.ProjectEConfig;
 import moze_intel.projecte.gameObjs.registries.PEItems;
@@ -9,13 +9,10 @@ import moze_intel.projecte.integration.curios.CuriosIntegration;
 import moze_intel.projecte.utils.ItemHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.ModList;
-import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.items.IItemHandler;
 
 import java.util.ArrayList;
@@ -24,16 +21,7 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Set;
 
-/**
- * Extends ProjectE's Repair Talisman to living entities other than players.
- *
- * <p>ProjectE's implementation deliberately gates its normal inventory tick
- * behind {@link Player}. Curios can still tick the item on any living entity,
- * so this listener supplies the missing non-player path. This also covers
- * entities, such as Touhou Little Maid maids, whose equipment is exposed via
- * a Forge item-handler capability.</p>
- */
-@Mod.EventBusSubscriber(modid = Main.MOD_ID)
+/** Extends ProjectE's Repair Talisman to Touhou Little Maid inventories and Curios. */
 public final class RepairTalismanEvents {
     private static final String COOLDOWN_TAG = "Cooldown";
 
@@ -41,9 +29,9 @@ public final class RepairTalismanEvents {
     }
 
     @SubscribeEvent
-    public static void onLivingTick(LivingEvent.LivingTickEvent event) {
+    public static void onMaidTick(MaidTickEvent event) {
         LivingEntity entity = event.getEntity();
-        if (entity.level().isClientSide || entity instanceof Player || !entity.isAlive()) {
+        if (entity.level().isClientSide || !entity.isAlive()) {
             return;
         }
 
