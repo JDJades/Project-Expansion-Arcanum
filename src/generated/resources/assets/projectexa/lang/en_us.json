@@ -506,6 +506,8 @@
 	"gui.projectexa.config.enable_world_emc_pick": "Enable EMC Block Picking",
 	"gui.projectexa.config.enable_jei_emc_retrieval": "Enable JEI EMC Retrieval",
 	"gui.projectexa.config.rsi_crafting_auto_learn": "Automatically Learn RSI Crafting Outputs",
+	"gui.projectexa.config.rsi_bulk_transfer_auto_transmute": "Convert Items to EMC Before RSI Bulk Transfer",
+	"gui.projectexa.config.rsi_bulk_transfer_auto_transmute.desc": "While carrying an Arcane Transmutation Tablet, convert eligible items to EMC before RSI bulk transfer. Other items continue to the selected destination. Hold Shift to skip Arcane conversion or Space to bypass enchantment protection for this transfer.",
 	"gui.projectexa.advanced_alchemical_chest.title": "Advanced Alchemical Chest",
 	"gui.projectexa.alchemical_book": "Alchemical Chest",
 	"gui.projectexa.alchemical_book.close": "Close",

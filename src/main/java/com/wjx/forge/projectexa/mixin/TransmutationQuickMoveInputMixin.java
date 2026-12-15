@@ -25,14 +25,13 @@ import org.spongepowered.asm.mixin.injection.At;
 public abstract class TransmutationQuickMoveInputMixin {
     @WrapOperation(method = "handleInventoryMouseClick", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/world/inventory/AbstractContainerMenu;clicked(IILnet/minecraft/world/inventory/ClickType;Lnet/minecraft/world/entity/player/Player;)V"))
-    private void projectexa$applyCtrlToClick(AbstractContainerMenu menu, int slotIndex, int button, ClickType type,
-                                            Player player, Operation<Void> original,
-                                            @Share("bypassProtection") LocalBooleanRef bypassProtection) {
+    private void projectexa$applyProtectionBypass(AbstractContainerMenu menu, int slotIndex, int button, ClickType type,
+                                                  Player player, Operation<Void> original,
+                                                  @Share("bypassProtection") LocalBooleanRef bypassProtection) {
         if (type == ClickType.QUICK_MOVE && button == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
             Slot source = TransmutationShiftProtection.findPlayerSlot(player, slotIndex);
             long window = Minecraft.getInstance().getWindow().getWindow();
-            if (source != null && (InputConstants.isKeyDown(window, GLFW.GLFW_KEY_LEFT_CONTROL)
-                    || InputConstants.isKeyDown(window, GLFW.GLFW_KEY_RIGHT_CONTROL))
+            if (source != null && InputConstants.isKeyDown(window, GLFW.GLFW_KEY_SPACE)
                     && TransmutationShiftProtection.protects(player, source)) {
                 bypassProtection.set(true);
                 TransmutationShiftProtection.withoutProtection(source,
@@ -45,8 +44,8 @@ public abstract class TransmutationQuickMoveInputMixin {
 
     @WrapOperation(method = "handleInventoryMouseClick", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/multiplayer/ClientPacketListener;send(Lnet/minecraft/network/protocol/Packet;)V"))
-    private void projectexa$sendCtrlClick(ClientPacketListener connection, Packet<?> packet, Operation<Void> original,
-                                         @Share("bypassProtection") LocalBooleanRef bypassProtection) {
+    private void projectexa$sendProtectionBypass(ClientPacketListener connection, Packet<?> packet, Operation<Void> original,
+                                                 @Share("bypassProtection") LocalBooleanRef bypassProtection) {
         if (bypassProtection.get() && packet instanceof ServerboundContainerClickPacket click) {
             PacketHandler.sendToServer(new PacketTransmutationQuickMove(click));
             return;

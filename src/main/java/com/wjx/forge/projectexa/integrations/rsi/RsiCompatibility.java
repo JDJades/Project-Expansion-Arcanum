@@ -11,13 +11,21 @@ public final class RsiCompatibility {
     }
 
     public static void registerAutoEatFoodSourceIfAvailable() {
+        if (hasOptionalApi("RSIAutoEatFoodSources")) RsiEmcFoodSource.register();
+    }
+
+    public static void registerContainerTransferProcessorIfAvailable() {
+        if (hasOptionalApi("transfer.RSIContainerTransferProcessors")) RsiBulkTransferTransmutation.register();
+    }
+
+    private static boolean hasOptionalApi(String className) {
         try {
-            Class.forName("com.huanghuang.rsintegration.api.RSIAutoEatFoodSources", false,
+            Class.forName("com.huanghuang.rsintegration.api." + className, false,
                     RsiCompatibility.class.getClassLoader());
+            return true;
         } catch (ClassNotFoundException | LinkageError unavailable) {
-            return;
+            return false;
         }
-        RsiEmcFoodSource.register();
     }
 
     private static final class Availability {
@@ -31,7 +39,7 @@ public final class RsiCompatibility {
                 Class.forName("com.huanghuang.rsintegration.api.RSIItemRetrieval", false, loader);
                 return true;
             } catch (ClassNotFoundException | LinkageError failure) {
-                Main.Logger.warn("ProjectExA RSI integration requires the native extension API 1.3");
+                Main.Logger.warn("Could not load the RSI crafting or item retrieval API", failure);
                 return false;
             }
         }

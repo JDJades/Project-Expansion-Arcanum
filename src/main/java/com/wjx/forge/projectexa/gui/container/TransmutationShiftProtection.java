@@ -19,10 +19,12 @@ public final class TransmutationShiftProtection {
     private TransmutationShiftProtection() { }
 
     public static boolean protects(Player player, Slot source) {
-        if (BYPASSED_SLOT.get() == source) return false;
+        return BYPASSED_SLOT.get() != source && protectsStack(player, source.getItem());
+    }
+
+    public static boolean protectsStack(Player player, ItemStack stack) {
         boolean enabled = player.level().isClientSide ? EmcClientState.isEnchantedShiftProtectionEnabled()
                 : Config.protectEnchantedShiftTransfers.get();
-        ItemStack stack = source.getItem();
         return enabled && (stack.isEnchanted() || !EnchantedBookItem.getEnchantments(stack).isEmpty());
     }
 

@@ -74,6 +74,7 @@ public class Main {
             event.enqueueWork(() -> {
                 RsiEmcMaterialSource.register();
                 RsiCompatibility.registerAutoEatFoodSourceIfAvailable();
+                RsiCompatibility.registerContainerTransferProcessorIfAvailable();
                 RsiCraftingKnowledge.register();
                 RsiItemRetrieval.register();
             });

@@ -12,8 +12,8 @@ import com.huanghuang.rsintegration.api.RSIItemRetrievalFallback.Destination;
 import com.huanghuang.rsintegration.api.RSIItemRetrievalFallback.Request;
 import com.huanghuang.rsintegration.api.RSIItemRetrievalFallback.Result;
 import com.huanghuang.rsintegration.api.RSIItemRetrievalFallback.Scene;
-import com.huanghuang.rsintegration.crafting.endpoint.CraftStorageEndpoint;
-import com.huanghuang.rsintegration.storage.StorageRestockSupport;
+import com.huanghuang.rsintegration.crafting.endpoint.SessionCraftStorageEndpoint;
+import com.huanghuang.rsintegration.storage.service.StorageRestockSupport;
 import com.wjx.forge.projectexa.Main;
 import com.wjx.forge.projectexa.config.Config;
 import com.wjx.forge.projectexa.net.packets.to_server.PacketOpenArcaneTransmutationTablet;
@@ -28,6 +28,7 @@ import net.minecraftforge.items.ItemHandlerHelper;
 import net.minecraftforge.items.wrapper.PlayerMainInvWrapper;
 
 import java.math.BigInteger;
+import java.util.List;
 import java.util.function.ToIntFunction;
 
 public final class RsiItemRetrieval {
@@ -81,8 +82,15 @@ public final class RsiItemRetrieval {
         if (amount <= 0) return PullResult.NO_SPACE;
         ItemStack template = stack.copyWithCount(1);
         try {
-            CraftStorageEndpoint endpoint = StorageRestockSupport.resolve(player).orElse(null);
-            if (endpoint == null) return PullResult.NO_NETWORK;
+            var resolution = StorageRestockSupport.resolveForRetrieval(player);
+            if (!resolution.resolved()) {
+                return switch (resolution.status()) {
+                    case DENIED -> PullResult.NO_PERMISSION;
+                    case FAILED, INVALID_REFERENCE -> PullResult.FAILED;
+                    default -> PullResult.NO_NETWORK;
+                };
+            }
+            var endpoint = new SessionCraftStorageEndpoint(resolution.session().orElseThrow());
             if (!StorageRestockSupport.canExtract(endpoint, player)) return PullResult.NO_PERMISSION;
 
             var extraction = StorageRestockSupport.extractOutcome(endpoint, player, template, amount);
@@ -92,7 +100,8 @@ public final class RsiItemRetrieval {
             }
             int delivered = deliver.applyAsInt(extracted.copyWithCount(Math.min(amount, extracted.getCount())));
             if (delivered < extracted.getCount()) {
-                returnToNetwork(endpoint, player, extracted.copyWithCount(extracted.getCount() - delivered));
+                ItemStack remainder = extracted.copyWithCount(extracted.getCount() - delivered);
+                StorageRestockSupport.refund(endpoint, player, List.of(remainder), "ProjectExA creative cursor");
             }
             return delivered > 0 ? PullResult.DELIVERED : PullResult.FAILED;
         } catch (RuntimeException | LinkageError exception) {
@@ -100,16 +109,6 @@ public final class RsiItemRetrieval {
             Main.Logger.warn("RSI creative cursor retrieval failed for {}", player.getGameProfile().getName(), exception);
             return PullResult.FAILED;
         }
-    }
-
-    private static void returnToNetwork(CraftStorageEndpoint endpoint, ServerPlayer player, ItemStack stack) {
-        var remainder = endpoint.insert(player, stack, false).remainder();
-        if (remainder.isEmpty()) {
-            Main.Logger.warn("RSI could not confirm the return of {} for {}", stack, player.getGameProfile().getName());
-            return;
-        }
-        ItemStack unreturned = remainder.get();
-        if (!unreturned.isEmpty()) player.drop(unreturned, false);
     }
 
     private static Result tryDeliver(Request request) {
