@@ -6,8 +6,12 @@ import com.wjx.forge.projectexa.net.packets.to_server.PacketOpenArcaneTransmutat
 import net.minecraft.client.Minecraft;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.InputEvent;
+import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+import org.lwjgl.glfw.GLFW;
+
+import static com.wjx.forge.projectexa.util.ClientKeyMappings.OPEN_ARCANE_TRANSMUTATION_TABLE;
 
 @Mod.EventBusSubscriber(modid = Main.MOD_ID, value = Dist.CLIENT)
 public final class ClientKeyHandler {
@@ -16,10 +20,34 @@ public final class ClientKeyHandler {
 
     @SubscribeEvent
     public static void onKeyInput(InputEvent.Key event) {
-        if (Minecraft.getInstance().screen != null) {
+        if (event.getAction() == GLFW.GLFW_REPEAT
+                && OPEN_ARCANE_TRANSMUTATION_TABLE.matches(event.getKey(), event.getScanCode())) {
+            OPEN_ARCANE_TRANSMUTATION_TABLE.consumeClick();
             return;
         }
-        while (ClientKeyMappings.OPEN_ARCANE_TRANSMUTATION_TABLE.consumeClick()) {
+        consumeOpenRequest();
+    }
+
+    @SubscribeEvent
+    public static void onMouseInput(InputEvent.MouseButton.Post event) {
+        consumeOpenRequest();
+    }
+
+    @SubscribeEvent
+    public static void onClientTick(TickEvent.ClientTickEvent event) {
+        // Virtual controls can click the mapping without firing a keyboard or mouse event.
+        if (event.phase == TickEvent.Phase.END) {
+            consumeOpenRequest();
+        }
+    }
+
+    private static void consumeOpenRequest() {
+        if (!OPEN_ARCANE_TRANSMUTATION_TABLE.consumeClick()) return;
+        while (OPEN_ARCANE_TRANSMUTATION_TABLE.consumeClick()) {
+            // Coalesce queued clicks into one menu request.
+        }
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.player != null && minecraft.screen == null) {
             PacketHandler.sendToServer(new PacketOpenArcaneTransmutationTablet());
         }
     }

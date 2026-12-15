@@ -1,5 +1,6 @@
 package com.wjx.forge.projectexa.net.packets.to_server;
 
+import com.wjx.forge.projectexa.gui.container.ContainerArcaneTransmutationTablet;
 import com.wjx.forge.projectexa.item.ItemArcaneTransmutationTablet;
 import com.wjx.forge.projectexa.net.packets.IPacket;
 import com.wjx.forge.projectexa.registries.Items;
@@ -23,16 +24,17 @@ public record PacketOpenArcaneTransmutationTablet() implements IPacket {
     @Override
     public void handle(NetworkEvent.Context context) {
         ServerPlayer player = context.getSender();
-        if (player == null) {
+        if (player == null || player.containerMenu instanceof TransmutationContainer
+                || player.containerMenu instanceof ContainerArcaneTransmutationTablet) {
             return;
         }
 
         Item portableTablet = PEItems.TRANSMUTATION_TABLET.get();
-        boolean portableEquipped = ModList.get().isLoaded(IntegrationHelper.CURIO_MODID)
-                && Curios.hasPortableTabletInTabletSlot(player, portableTablet);
-        if (!portableEquipped && hasTablet(player)) {
+        if (hasEquippedTablet(player, portableTablet)) {
+            openPortableTablet(player, portableTablet);
+        } else if (hasTablet(player)) {
             ItemArcaneTransmutationTablet.openFromInventory(player);
-        } else if (portableEquipped || hasTablet(player, portableTablet)) {
+        } else if (hasTablet(player, portableTablet)) {
             openPortableTablet(player, portableTablet);
         }
     }
@@ -57,17 +59,23 @@ public record PacketOpenArcaneTransmutationTablet() implements IPacket {
             }
         }
 
-        if (ModList.get().isLoaded(IntegrationHelper.CURIO_MODID)) {
-            IItemHandler curios = CuriosIntegration.getAll(player);
-            if (curios != null) {
-                for (int slot = 0; slot < curios.getSlots(); slot++) {
-                    if (curios.getStackInSlot(slot).is(tablet)) {
-                        return true;
-                    }
-                }
+        return ModList.get().isLoaded(IntegrationHelper.CURIO_MODID)
+                && containsTablet(CuriosIntegration.getAll(player), tablet);
+    }
+
+    private static boolean containsTablet(IItemHandler stacks, Item tablet) {
+        if (stacks == null) return false;
+        for (int slot = 0; slot < stacks.getSlots(); slot++) {
+            if (stacks.getStackInSlot(slot).is(tablet)) {
+                return true;
             }
         }
         return false;
+    }
+
+    private static boolean hasEquippedTablet(Player player, Item tablet) {
+        return ModList.get().isLoaded(IntegrationHelper.CURIO_MODID)
+                && Curios.hasTabletInTabletSlot(player, tablet);
     }
 
     private static void openPortableTablet(ServerPlayer player, Item tablet) {
@@ -75,7 +83,7 @@ public record PacketOpenArcaneTransmutationTablet() implements IPacket {
                 (windowId, inventory, owner) -> new TransmutationContainer(windowId, inventory) {
                     @Override
                     public boolean stillValid(Player viewer) {
-                        return hasTablet(viewer, tablet);
+                        return hasEquippedTablet(viewer, tablet) || hasTablet(viewer, tablet);
                     }
                 },
                 PELang.TRANSMUTATION_TRANSMUTE.translate()),
@@ -83,10 +91,11 @@ public record PacketOpenArcaneTransmutationTablet() implements IPacket {
     }
 
     private static final class Curios {
-        private static boolean hasPortableTabletInTabletSlot(Player player, Item tablet) {
+        private static boolean hasTabletInTabletSlot(Player player, Item tablet) {
             return CuriosApi.getCuriosInventory(player)
-                    .map(inventory -> inventory.findCurios(ItemArcaneTransmutationTablet.CURIOS_SLOT).stream()
-                            .anyMatch(result -> result.stack().is(tablet)))
+                    .resolve()
+                    .flatMap(inventory -> inventory.getStacksHandler(ItemArcaneTransmutationTablet.CURIOS_SLOT))
+                    .map(handler -> containsTablet(handler.getStacks(), tablet))
                     .orElse(false);
         }
     }
