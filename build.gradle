@@ -111,11 +111,6 @@ tasks.named('processResources').configure {
 }
 
 repositories {
-    flatDir {
-        name = "Local RSI fork"
-        dirs file('../rs_integration_forked/build/libs')
-        content { includeModule 'rsi-fork', 'rs_integration' }
-    }
     mavenCentral {
         content { includeGroup "io.github.llamalad7" }
     }
@@ -192,7 +187,7 @@ dependencies {
     runtimeOnly fg.deobf("dev.ftb.mods:ftb-teams-forge:${getProperty("ftbTeamsVersion")}") { transitive = false }
     runtimeOnly fg.deobf("dev.architectury:architectury-forge:${getProperty("architecturyVersion")}") { transitive = false }
     runtimeOnly fg.deobf("curse.maven:refined-storage-243076:${getProperty("refinedStorageVersion")}")
-    def rsiDependency = "rsi-fork:rs_integration:1.6.3"
+    def rsiDependency = "maven.modrinth:vtvveeqA:${getProperty("rsiVersion")}"
     compileOnly fg.deobf(rsiDependency)
     runtimeOnly fg.deobf(rsiDependency)
 
