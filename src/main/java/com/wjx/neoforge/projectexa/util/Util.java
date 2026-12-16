@@ -3,6 +3,7 @@ package com.wjx.neoforge.projectexa.util;
 import com.mojang.serialization.Codec;
 import com.wjx.neoforge.projectexa.Main;
 import com.wjx.neoforge.projectexa.config.Config;
+import com.wjx.neoforge.projectexa.net.packets.to_client.PacketEmcPricingReload.Stage;
 import com.wjx.neoforge.projectexa.registries.Blocks;
 import com.wjx.neoforge.projectexa.registries.DataComponentTypes;
 import io.netty.buffer.ByteBuf;
@@ -64,6 +65,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.function.BiFunction;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
@@ -459,16 +461,22 @@ public class Util {
     }
 
     public static long reloadEMC(MinecraftServer server) {
+        return reloadEMC(server, stage -> {});
+    }
+
+    public static long reloadEMC(MinecraftServer server, Consumer<Stage> reportStage) {
         long start = System.currentTimeMillis();
 
         AbstractNSSTag.clearCreatedTags();
         CustomEMCParser.init(server.registryAccess());
+        reportStage.accept(Stage.MAPPING);
         EMCMappingHandler.map(
                 server.getServerResources().managers(),
                 server.registryAccess(),
                 server.getServerResources().resourceManager()
         );
 
+        reportStage.accept(Stage.SYNCING);
         List<ServerPlayer> players = server.getPlayerList().getPlayers();
         if (!players.isEmpty()) {
             SyncEmcPKT emcPacket = SyncEmcPKT.serializeEmcData(players.getFirst().registryAccess());

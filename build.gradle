@@ -190,9 +190,9 @@ dependencies {
     compileOnly("curse.maven:create-328085:${create_version}") { transitive = false }
     compileOnly("curse.maven:goety-586095:${goety_version}") { transitive = false }
     compileOnly("maven.modrinth:timeless-and-classics-zero:${tacz_version}") { transitive = false }
+    compileOnly("maven.modrinth:touhou-little-maid:${touhou_little_maid_version}") { transitive = false }
     if (taczGameTests) {
         runtimeOnly("maven.modrinth:timeless-and-classics-zero:${tacz_version}") { transitive = false }
-        compileOnly("maven.modrinth:touhou-little-maid:${touhou_little_maid_version}") { transitive = false }
         runtimeOnly("maven.modrinth:touhou-little-maid:${touhou_little_maid_version}") { transitive = false }
     }
 

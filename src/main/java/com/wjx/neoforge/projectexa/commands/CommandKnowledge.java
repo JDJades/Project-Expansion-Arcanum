@@ -17,7 +17,6 @@ import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.item.ItemArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 import javax.annotation.Nullable;
@@ -113,7 +112,7 @@ public class CommandKnowledge {
             }
             return 1;
         }
-        Item item = ItemArgument.getItem(ctx, "item").getItem();
+        ItemStack stack = ItemArgument.getItem(ctx, "item").createItemStack(1, false);
 
         @Nullable IKnowledgeProvider provider = Util.getKnowledgeProvider(player);
         if(provider == null) {
@@ -121,68 +120,71 @@ public class CommandKnowledge {
             return 0;
         }
         IEMCProxy proxy = IEMCProxy.INSTANCE;
-        if (!proxy.hasValue(item)) {
+        ItemInfo item = proxy.getPersistentInfo(ItemInfo.fromStack(stack));
+        if (stack.isEmpty() || !proxy.hasValue(item)) {
             ctx.getSource().sendFailure(Lang.Commands.KNOWLEDGE_INVALID.translate());
             return 0;
         }
         int response = 1;
         switch (action) {
             case LEARN -> {
-                if (!provider.addKnowledge(ItemInfo.fromItem(item))) {
+                if (!provider.addKnowledge(item)) {
                     response = 0;
                     if (isSelf) {
-                        ctx.getSource().sendFailure(Lang.Commands.KNOWLEDGE_LEARN_FAIL_SELF.translateColored(ChatFormatting.RED, new ItemStack(item).getDisplayName()));
+                        ctx.getSource().sendFailure(Lang.Commands.KNOWLEDGE_LEARN_FAIL_SELF.translateColored(ChatFormatting.RED, stack.getDisplayName()));
                     } else {
-                        ctx.getSource().sendFailure(Lang.Commands.KNOWLEDGE_LEARN_FAIL.translateColored(ChatFormatting.RED, player.getDisplayName(), new ItemStack(item).getDisplayName()));
+                        ctx.getSource().sendFailure(Lang.Commands.KNOWLEDGE_LEARN_FAIL.translateColored(ChatFormatting.RED, player.getDisplayName(), stack.getDisplayName()));
                     }
                 } else {
                     if (isSelf) {
-                        sendSuccess(ctx.getSource(), Lang.Commands.KNOWLEDGE_LEARN_SUCCESS_SELF.translateColored(ChatFormatting.GREEN, new ItemStack(item).getDisplayName()), false);
+                        sendSuccess(ctx.getSource(), Lang.Commands.KNOWLEDGE_LEARN_SUCCESS_SELF.translateColored(ChatFormatting.GREEN, stack.getDisplayName()), false);
                     } else {
-                        sendSuccess(ctx.getSource(), Lang.Commands.KNOWLEDGE_LEARN_SUCCESS.translateColored(ChatFormatting.GRAY, player.getDisplayName(), new ItemStack(item).getDisplayName()), true);
+                        sendSuccess(ctx.getSource(), Lang.Commands.KNOWLEDGE_LEARN_SUCCESS.translateColored(ChatFormatting.GRAY, player.getDisplayName(), stack.getDisplayName()), true);
                         if (Config.server.notifyCommandChanges.get()) {
-                            player.sendSystemMessage(Lang.Commands.KNOWLEDGE_LEARN_NOTIFICATION.translateColored(ChatFormatting.GRAY, new ItemStack(item).getDisplayName(), getSourceName(ctx.getSource())));
+                            player.sendSystemMessage(Lang.Commands.KNOWLEDGE_LEARN_NOTIFICATION.translateColored(ChatFormatting.GRAY, stack.getDisplayName(), getSourceName(ctx.getSource())));
                         }
                     }
                 }
             }
             case UNLEARN -> {
-                if (!provider.removeKnowledge(ItemInfo.fromItem(item))) {
+                if (!provider.removeKnowledge(item)) {
                     response = 0;
                     if (isSelf) {
-                        ctx.getSource().sendFailure(Lang.Commands.KNOWLEDGE_UNLEARN_FAIL_SELF.translateColored(ChatFormatting.RED, new ItemStack(item).getDisplayName()));
+                        ctx.getSource().sendFailure(Lang.Commands.KNOWLEDGE_UNLEARN_FAIL_SELF.translateColored(ChatFormatting.RED, stack.getDisplayName()));
                     } else {
-                        ctx.getSource().sendFailure(Lang.Commands.KNOWLEDGE_UNLEARN_FAIL.translateColored(ChatFormatting.RED, player.getDisplayName(), new ItemStack(item).getDisplayName()));
+                        ctx.getSource().sendFailure(Lang.Commands.KNOWLEDGE_UNLEARN_FAIL.translateColored(ChatFormatting.RED, player.getDisplayName(), stack.getDisplayName()));
                     }
                 } else {
                     if (isSelf) {
-                        sendSuccess(ctx.getSource(), Lang.Commands.KNOWLEDGE_UNLEARN_SUCCESS_SELF.translateColored(ChatFormatting.GREEN, new ItemStack(item).getDisplayName()), false);
+                        sendSuccess(ctx.getSource(), Lang.Commands.KNOWLEDGE_UNLEARN_SUCCESS_SELF.translateColored(ChatFormatting.GREEN, stack.getDisplayName()), false);
                     } else {
-                        sendSuccess(ctx.getSource(), Lang.Commands.KNOWLEDGE_UNLEARN_SUCCESS.translateColored(ChatFormatting.GREEN, player.getDisplayName(), new ItemStack(item).getDisplayName()), true);
+                        sendSuccess(ctx.getSource(), Lang.Commands.KNOWLEDGE_UNLEARN_SUCCESS.translateColored(ChatFormatting.GREEN, player.getDisplayName(), stack.getDisplayName()), true);
                         if (Config.server.notifyCommandChanges.get()) {
-                            player.sendSystemMessage(Lang.Commands.KNOWLEDGE_UNLEARN_NOTIFICATION.translateColored(ChatFormatting.GRAY, new ItemStack(item).getDisplayName(), getSourceName(ctx.getSource())));
+                            player.sendSystemMessage(Lang.Commands.KNOWLEDGE_UNLEARN_NOTIFICATION.translateColored(ChatFormatting.GRAY, stack.getDisplayName(), getSourceName(ctx.getSource())));
                         }
                     }
                 }
             }
             case TEST -> {
-                if (!provider.hasKnowledge(ItemInfo.fromItem(item))) {
+                if (!provider.hasKnowledge(item)) {
                     response = 0;
                     if (isSelf) {
-                        ctx.getSource().sendFailure(Lang.Commands.KNOWLEDGE_TEST_FAIL_SELF.translateColored(ChatFormatting.RED, new ItemStack(item).getDisplayName()));
+                        ctx.getSource().sendFailure(Lang.Commands.KNOWLEDGE_TEST_FAIL_SELF.translateColored(ChatFormatting.RED, stack.getDisplayName()));
                     } else {
-                        ctx.getSource().sendFailure(Lang.Commands.KNOWLEDGE_TEST_FAIL.translateColored(ChatFormatting.RED, player.getDisplayName(), new ItemStack(item).getDisplayName()));
+                        ctx.getSource().sendFailure(Lang.Commands.KNOWLEDGE_TEST_FAIL.translateColored(ChatFormatting.RED, player.getDisplayName(), stack.getDisplayName()));
                     }
                 } else {
                     if (isSelf) {
-                        sendSuccess(ctx.getSource(), Lang.Commands.KNOWLEDGE_TEST_SUCCESS_SELF.translateColored(ChatFormatting.GREEN, new ItemStack(item).getDisplayName()), false);
+                        sendSuccess(ctx.getSource(), Lang.Commands.KNOWLEDGE_TEST_SUCCESS_SELF.translateColored(ChatFormatting.GREEN, stack.getDisplayName()), false);
                     } else {
-                        sendSuccess(ctx.getSource(), Lang.Commands.KNOWLEDGE_TEST_SUCCESS.translateColored(ChatFormatting.GREEN, player.getDisplayName(), new ItemStack(item).getDisplayName()), false);
+                        sendSuccess(ctx.getSource(), Lang.Commands.KNOWLEDGE_TEST_SUCCESS.translateColored(ChatFormatting.GREEN, player.getDisplayName(), stack.getDisplayName()), false);
                     }
                 }
             }
         }
-        if(response == 1 && action != ActionType.TEST) provider.syncKnowledgeChange(player, IEMCProxy.INSTANCE.getPersistentInfo(ItemInfo.fromItem(item)), true);
+        if (response == 1 && action != ActionType.TEST) {
+            provider.syncKnowledgeChange(player, item, action == ActionType.LEARN);
+        }
 
         return response;
     }

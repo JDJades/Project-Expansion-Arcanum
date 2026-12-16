@@ -23,7 +23,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 @EventBusSubscriber(modid = Main.MOD_ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.GAME)
 public final class ClientUpdateChecker {
-    private static final String VERSION_URL = "https://raw.giteeusercontent.com/wjx4r/FML_GERB_NetData/raw/master/OtherMODUpdate/ProjectExa.txt";
+    private static final String VERSION_URL = "https://raw.giteeusercontent.com/jdjades/FML_GERB_NetData/raw/master/OtherMODUpdate/ProjectExa.txt";
     private static final AtomicBoolean STARTED = new AtomicBoolean();
     private static volatile @Nullable String availableVersion;
     // Client-thread state intentionally survives disconnects and world changes.

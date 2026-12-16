@@ -1,4 +1,6 @@
 {
+  "gui.projectexa.emc_display_editor": "Move EMC display",
+  "gui.projectexa.emc_display_drag": "Drag the EMC display. Release to save. Press Esc to finish.",
   "gui.projectexa.previous": "Previous",
   "gui.projectexa.next": "Next",
   "gui.projectexa.advanced_alchemical_chest.title": "Advanced Alchemical Chest",

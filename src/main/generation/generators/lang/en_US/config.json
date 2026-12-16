@@ -4,6 +4,8 @@
   "projectexa.configuration.fullNumberNames": "Full Number Names",
   "projectexa.configuration.emcDisplay": "EMC Display",
   "projectexa.configuration.emcDisplayPosition": "EMC Display Position",
+  "projectexa.configuration.emcDisplayOffsetX": "EMC Display Horizontal Margin",
+  "projectexa.configuration.emcDisplayOffsetY": "EMC Display Vertical Margin",
   "configuration.projectexa.emc_display_position.top_left": "Top Left",
   "configuration.projectexa.emc_display_position.top_right": "Top Right",
   "configuration.projectexa.emc_display_position.bottom_left": "Bottom Left",

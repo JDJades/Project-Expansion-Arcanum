@@ -7,6 +7,7 @@
   "command.projectexa.book.bound_to_player.list": "This book is bound to %s. To list those locations, use %s.",
   "command.projectexa.book.bound_to_player.clear": "This book is bound to %s. To clear those locations, use %s.",
   "command.projectexa.book.bound_to_player.add": "This book is bound to %s. To add to those locations, use %s.",
+  "command.projectexa.book.bound_to_player.reindex": "This book is bound to %s. To reindex those locations, use %s.",
   "command.projectexa.book.bound_to_player.remove": "This book is bound to %s. To remove from those locations, use %s.",
   "command.projectexa.book.list.location": "Name: %s Pos: %s Dimension: %s",
   "command.projectexa.book.clear.itemstack_success": "The locations in that book have been cleared.",
@@ -18,7 +19,7 @@
   "command.projectexa.book.remove.itemstack_success": "That location has been successfully removed from that book.",
   "command.projectexa.book.remove.player_success": "That location has been successfully removed from %s's teleport locations.",
   "command.projectexa.book.remove.player_success_self": "That location has been successfully removed from your teleport locations.",
-  "command.projectexa.book.remove.player_notifcation": "The location \"%s\" has been removed from your teleport locations by %s.",
+  "command.projectexa.book.remove.player_notification": "The location \"%s\" has been removed from your teleport locations by %s.",
   "command.projectexa.book.remove.backup": "Location Dump: %s",
   "command.projectexa.book.remove.backup_info": "A dump of the location, in case you accidentally removed it.",
   "command.projectexa.book.add.duplicate_name": "A location with that name already exists.",
@@ -30,5 +31,5 @@
   "command.projectexa.book.reindex.itemstack_success": "That book's teleport locations have successfully been reindexed.",
   "command.projectexa.book.reindex.player_success": "%s's teleport locations have successfully been reindexed.",
   "command.projectexa.book.reindex.player_success_self": "Your teleport locations have successfully been reindexed..",
-  "command.projectexa.book.reindex.player_notifcation": "Your teleport locations were reindexed by %s."
+  "command.projectexa.book.reindex.player_notification": "Your teleport locations were reindexed by %s."
 }

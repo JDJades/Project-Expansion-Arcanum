@@ -1,12 +1,8 @@
 package com.wjx.neoforge.projectexa.mixin;
 
-import com.wjx.neoforge.projectexa.config.Config;
-import com.wjx.neoforge.projectexa.util.Lang;
+import com.wjx.neoforge.projectexa.commands.CommandReloadEMC;
 import moze_intel.projecte.network.commands.RemoveEmcCMD;
-import net.minecraft.ChatFormatting;
-import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.Style;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
@@ -22,7 +18,6 @@ public class RemoveEMCCMDMixin {
         remap = false
     )
     private static Supplier<Component> pex$removeEmc(Supplier<Component> original) {
-        if (!Config.server.enableReloadEMCCommand.get()) return original;
-        return () -> Lang.Commands.RELOAD_NOTICE.translate(Component.literal("/projectexa reloademc").withStyle(Style.EMPTY.withColor(ChatFormatting.RED).withClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, "/projectexa reloademc"))));
+        return CommandReloadEMC.reloadNotice(original);
     }
 }

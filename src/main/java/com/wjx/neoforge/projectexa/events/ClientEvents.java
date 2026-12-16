@@ -1,6 +1,7 @@
 package com.wjx.neoforge.projectexa.events;
 
 import com.wjx.neoforge.projectexa.Main;
+import com.wjx.neoforge.projectexa.gui.GUIEmcPricing;
 import com.wjx.neoforge.projectexa.gui.GUIStoneTable;
 import com.wjx.neoforge.projectexa.gui.GUIPersonalEmcWarehouse;
 import com.wjx.neoforge.projectexa.client.Keybinds;
@@ -33,6 +34,7 @@ public class ClientEvents {
 
         @SubscribeEvent
         public static void registerMenuScreens(RegisterMenuScreensEvent event) {
+            event.register(MenuTypes.EMC_PRICING.get(), GUIEmcPricing::new);
             event.register(MenuTypes.STONE_TABLE.get(), GUIStoneTable::new);
             event.register(MenuTypes.PERSONAL_EMC_WAREHOUSE.get(), GUIPersonalEmcWarehouse::new);
             event.register(MenuTypes.COLLECTOR_TIER_1.get(), GUICollector.Tier1::new);

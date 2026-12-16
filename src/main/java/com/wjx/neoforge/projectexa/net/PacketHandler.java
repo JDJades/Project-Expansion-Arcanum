@@ -16,7 +16,7 @@ public final class PacketHandler {
     public PacketHandler(IEventBus modEventBus, ArtifactVersion version) {
         modEventBus.addListener(RegisterPayloadHandlersEvent.class, event -> {
             // Station slots, input actions, and EMC retrieval require the same protocol on both sides.
-            PayloadRegistrar registrar = event.registrar(version + "-arcane-features-6");
+            PayloadRegistrar registrar = event.registrar(version + "-arcane-features-7");
             register(registrar);
         });
     }
@@ -26,6 +26,10 @@ public final class PacketHandler {
             com.wjx.neoforge.projectexa.integrations.beyond.TerminalPackets.register(registrar);
         if (com.wjx.neoforge.projectexa.integrations.beyond.BeyondSupport.orders())
             com.wjx.neoforge.projectexa.integrations.beyond.craftlines.OrderPackets.register(registrar);
+        registrar.playToServer(PacketEmcPricingAction.TYPE, PacketEmcPricingAction.STREAM_CODEC, IPacket::handle);
+        registrar.playToClient(PacketEmcPricingPage.TYPE, PacketEmcPricingPage.STREAM_CODEC, IPacket::handle);
+        registrar.playToClient(PacketEmcPricingPreview.TYPE, PacketEmcPricingPreview.STREAM_CODEC, IPacket::handle);
+        registrar.playToClient(PacketEmcPricingReload.TYPE, PacketEmcPricingReload.STREAM_CODEC, IPacket::handle);
         registrar.playToServer(PacketArcaneAnvilName.TYPE, PacketArcaneAnvilName.STREAM_CODEC, IPacket::handle);
         registrar.playToServer(PacketArcaneSmithingTransfer.TYPE, PacketArcaneSmithingTransfer.STREAM_CODEC, IPacket::handle);
         registrar.playToServer(PacketJeiTransmute.TYPE, PacketJeiTransmute.STREAM_CODEC, IPacket::handle);

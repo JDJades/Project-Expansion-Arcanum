@@ -2,6 +2,7 @@ package com.wjx.neoforge.projectexa.integrations.jei;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.wjx.neoforge.projectexa.config.JeiEmcClientState;
+import com.wjx.neoforge.projectexa.gui.GUIEmcPricing;
 import com.wjx.neoforge.projectexa.net.packets.to_server.PacketJeiTransmute;
 import com.wjx.neoforge.projectexa.util.ArcaneTabletAccess;
 import com.wjx.neoforge.projectexa.util.Util;
@@ -76,8 +77,9 @@ public final class JeiEmcInput {
     private static boolean handle(Screen screen, InputConstants.Key key) {
         var runtime = JeiPlugin.RUNTIME;
         Minecraft mc = Minecraft.getInstance();
-        if (runtime == null || !JeiEmcClientState.isEnabled() || !(screen instanceof AbstractContainerScreen<?>)
-                || mc.player == null || mc.player.isSpectator() || !ArcaneTabletAccess.hasTablet(mc.player)
+        if (runtime == null || !(screen instanceof AbstractContainerScreen<?>)
+                || mc.player == null || mc.player.isSpectator()
+                || (!(screen instanceof GUIEmcPricing) && (!JeiEmcClientState.isEnabled() || !ArcaneTabletAccess.hasTablet(mc.player)))
                 || key.getType() != InputConstants.Type.MOUSE && (runtime.getIngredientListOverlay().hasKeyboardFocus()
                 || screen.getFocused() instanceof EditBox edit && edit.isFocused())) return false;
         ItemStack hovered = runtime.getIngredientListOverlay().getIngredientUnderMouse(VanillaTypes.ITEM_STACK);
@@ -89,6 +91,11 @@ public final class JeiEmcInput {
         if (hovered == null || hovered.isEmpty()) return false;
         var toggle = Internal.getClientToggleState();
         if (toggle.isCheatItemsEnabled()) return false;
+        if (screen instanceof GUIEmcPricing editor) {
+            if (!key.equals(InputConstants.Type.MOUSE.getOrCreate(0))) return false;
+            editor.selectFromJei(hovered);
+            return true;
+        }
         var config = Internal.getClientConfigs().getClientConfig();
         var keys = Internal.getKeyMappings();
         boolean stackKey;

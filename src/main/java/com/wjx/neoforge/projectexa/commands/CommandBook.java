@@ -1,6 +1,7 @@
 package com.wjx.neoforge.projectexa.commands;
 
 import com.google.common.collect.ImmutableList;
+import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
@@ -12,7 +13,6 @@ import com.wjx.neoforge.projectexa.capability.CapabilityAlchemicalBookLocations;
 import com.wjx.neoforge.projectexa.capability.IAlchemicalBookLocationsProvider;
 import com.wjx.neoforge.projectexa.config.Config;
 import com.wjx.neoforge.projectexa.item.ItemAlchemicalBook;
-import com.wjx.neoforge.projectexa.registries.DataComponentTypes;
 import com.wjx.neoforge.projectexa.util.Lang;
 import com.wjx.neoforge.projectexa.util.Util;
 import net.minecraft.ChatFormatting;
@@ -35,83 +35,69 @@ import net.minecraft.world.item.ItemStack;
 import javax.annotation.Nullable;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.Predicate;
 
-// TODO: consolidate player/hand & add autocomplete to location
 @SuppressWarnings("unused")
 public class CommandBook {
     public static LiteralArgumentBuilder<CommandSourceStack> getArguments() {
-        return Commands.literal("book")
-                .then(Commands.literal("player").then(Arguments.addAll(Commands.argument("player", EntityArgument.player()), true)))
-                .then(Arguments.addAll(Commands.literal("hand"), false));
+        var book = Commands.literal("book").requires(Permissions.BOOK);
+        var hand = Commands.literal("hand");
+        var player = Commands.argument("player", EntityArgument.player());
+        for (Action action : Action.values()) {
+            // Both argument orders use the same permission and handler for each target.
+            book.then(Commands.literal(action.name)
+                    .requires(action.handPermission.or(action.playerPermission))
+                    .then(action.arguments(Commands.literal("hand").requires(action.handPermission), false))
+                    .then(Commands.literal("player").requires(action.playerPermission)
+                            .then(action.arguments(Commands.argument("player", EntityArgument.player()), true))));
+            hand.then(action.arguments(Commands.literal(action.name).requires(action.handPermission), false));
+            player.then(action.arguments(Commands.literal(action.name).requires(action.playerPermission), true));
+        }
+        return book.then(hand).then(Commands.literal("player").then(player));
     }
 
-    private record Arguments(ArgumentBuilder<CommandSourceStack, ?> builder, boolean isPlayer) {
-        private static ArgumentBuilder<CommandSourceStack, ?> addAll(ArgumentBuilder<CommandSourceStack, ?> builder, boolean isPlayer) {
-            Arguments arguments = new Arguments(builder, isPlayer);
-            arguments.add();
-            arguments.clear();
-            arguments.dump();
-            arguments.list();
-            arguments.reindex();
-            arguments.remove();
+    @FunctionalInterface
+    private interface Handler {
+        int run(CommandContext<CommandSourceStack> context, BookTarget target) throws CommandSyntaxException;
+    }
 
-            return builder;
+    private enum Action {
+        ADD("add", Permissions.BOOK_ADD, Permissions.BOOK_ADD_HAND, Permissions.BOOK_ADD_PLAYER, CommandBook::handleAdd),
+        CLEAR("clear", Permissions.BOOK_CLEAR, Permissions.BOOK_CLEAR_HAND, Permissions.BOOK_CLEAR_PLAYER, CommandBook::handleClear),
+        DUMP("dump", Permissions.BOOK_DUMP, Permissions.BOOK_DUMP_HAND, Permissions.BOOK_DUMP_PLAYER, CommandBook::handleDump),
+        LIST("list", Permissions.BOOK_LIST, Permissions.BOOK_LIST_HAND, Permissions.BOOK_LIST_PLAYER, CommandBook::handleList),
+        // Reindex is a 1.21-only action with no separate 1.20 parent node.
+        REINDEX("reindex", Permissions.BOOK_REINDEX_HAND, Permissions.BOOK_REINDEX_PLAYER, CommandBook::handleReindex),
+        REMOVE("remove", Permissions.BOOK_REMOVE, Permissions.BOOK_REMOVE_HAND, Permissions.BOOK_REMOVE_PLAYER, CommandBook::handleRemove);
+
+        private final String name;
+        private final Predicate<CommandSourceStack> handPermission;
+        private final Predicate<CommandSourceStack> playerPermission;
+        private final Handler handler;
+
+        Action(String name, Permissions.CommandPermissionNode parent, Permissions.CommandPermissionNode hand,
+               Permissions.CommandPermissionNode player, Handler handler) {
+            this(name, parent.and(hand), parent.and(player), handler);
         }
 
-        private void add() {
-            builder.then(
-                Commands.literal("add")
-                    .requires(isPlayer ? Permissions.BOOK_ADD_PLAYER : Permissions.BOOK_ADD_HAND)
-                    .then(Commands.argument("pos", BlockPosArgument.blockPos())
+        Action(String name, Predicate<CommandSourceStack> handPermission,
+               Predicate<CommandSourceStack> playerPermission, Handler handler) {
+            this.name = name;
+            this.handPermission = handPermission;
+            this.playerPermission = playerPermission;
+            this.handler = handler;
+        }
+
+        private ArgumentBuilder<CommandSourceStack, ?> arguments(ArgumentBuilder<CommandSourceStack, ?> target, boolean player) {
+            Command<CommandSourceStack> execute = ctx -> handler.run(ctx,
+                    new BookTarget(ctx, player ? EntityArgument.getPlayer(ctx, "player") : null));
+            return switch (this) {
+                case ADD -> target.then(Commands.argument("pos", BlockPosArgument.blockPos())
                         .then(Commands.argument("dimension", DimensionArgument.dimension())
-                            .then(Commands.argument("name", StringArgumentType.greedyString())
-                                .executes(ctx -> handleAdd(ctx, new BookTarget(ctx)))
-                            )
-                        )
-                    )
-            );
-        }
-
-        private void clear() {
-            builder.then(
-                Commands.literal("clear")
-                    .requires(isPlayer ? Permissions.BOOK_CLEAR_PLAYER : Permissions.BOOK_CLEAR_HAND)
-                    .executes((ctx) -> handleClear(ctx, new BookTarget(ctx)))
-            );
-        }
-
-        private void dump() {
-            builder.then(
-                Commands.literal("dump")
-                    .requires(isPlayer ? Permissions.BOOK_DUMP_PLAYER : Permissions.BOOK_DUMP_HAND)
-                        .executes((ctx) -> handleDump(ctx, new BookTarget(ctx)))
-            );
-        }
-
-        private void list() {
-            builder.then(
-                Commands.literal("list")
-                    .requires(isPlayer ? Permissions.BOOK_LIST_PLAYER : Permissions.BOOK_LIST_HAND)
-                    .executes((ctx) -> handleList(ctx, new BookTarget(ctx)))
-            );
-        }
-
-        private void reindex() {
-            builder.then(
-                Commands.literal("reindex")
-                    .requires(isPlayer ? Permissions.BOOK_REINDEX_PLAYER : Permissions.BOOK_REINDEX_HAND)
-                    .executes((ctx) -> handleReindex(ctx, new BookTarget(ctx)))
-            );
-        }
-
-        private void remove() {
-            builder.then(
-                Commands.literal("remove")
-                    .requires(isPlayer ? Permissions.BOOK_REMOVE_PLAYER : Permissions.BOOK_REMOVE_HAND)
-                    .then(Commands.argument("location", StringArgumentType.string())
-                        .executes(ctx -> handleRemove(ctx, new BookTarget(ctx)))
-                    )
-            );
+                                .then(Commands.argument("name", StringArgumentType.greedyString()).executes(execute))));
+                case REMOVE -> target.then(Commands.argument("location", StringArgumentType.string()).executes(execute));
+                default -> target.executes(execute);
+            };
         }
     }
 
@@ -124,9 +110,11 @@ public class CommandBook {
                 ItemStack stack = target.itemStackOrException();
                 provider = CapabilityAlchemicalBookLocations.fromItemStack(stack);
                 if(stack.getItem() instanceof ItemAlchemicalBook book && book.getMode(stack) == ItemAlchemicalBook.Mode.PLAYER) {
-                    Player player = book.getPlayer(target.itemStackOrException());
-                    Component playerDisplay = player == null ? Component.literal(Objects.requireNonNull(target.itemStackOrException().get(DataComponentTypes.OWNER)).name()).withStyle(ChatFormatting.DARK_AQUA) : player.getDisplayName().copy().withStyle(ChatFormatting.DARK_AQUA);
-                    String commandString = String.format("/%s book player %s %s", CommandRegistry.COMMAND_BASE, playerDisplay.getString(), commandSource);
+                    Player player = book.getPlayer(stack);
+                    String name = player == null ? Util.getOwner(stack).name() : player.getScoreboardName();
+                    Component playerDisplay = (player == null ? Component.literal(name) : player.getDisplayName().copy())
+                            .withStyle(ChatFormatting.DARK_AQUA);
+                    String commandString = String.format("/%s book %s player %s", CommandRegistry.COMMAND_BASE, commandSource, name);
                     Component command = Component.literal(commandString).withStyle(style -> style.withClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, commandString)).withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal(commandString))).withColor(ChatFormatting.RED).withUnderlined(true));
                     ctx.getSource().sendSystemMessage(Lang.Commands.BOOK_BOUND_TO_PLAYER.extendColored(commandSource, ChatFormatting.RED, playerDisplay, command));
                 }
@@ -181,7 +169,7 @@ public class CommandBook {
     }
 
     private static int handleAdd(CommandContext<CommandSourceStack> ctx, BookTarget target) throws CommandSyntaxException {
-        @Nullable IAlchemicalBookLocationsProvider provider = getCapability(ctx, target, "remove");
+        @Nullable IAlchemicalBookLocationsProvider provider = getCapability(ctx, target, "add");
         if(provider == null) {
             return 0;
         }
@@ -383,16 +371,9 @@ public class CommandBook {
     public static class BookTarget {
         private final CommandContext<CommandSourceStack> ctx;
         private final @Nullable ServerPlayer player;
-        public BookTarget(CommandContext<CommandSourceStack> ctx) {
-            @Nullable ServerPlayer playerArg;
-            try {
-                playerArg = EntityArgument.getPlayer(ctx, "player");
-            } catch (CommandSyntaxException | IllegalArgumentException e) {
-                playerArg = null;
-            }
-
+        private BookTarget(CommandContext<CommandSourceStack> ctx, @Nullable ServerPlayer player) {
             this.ctx = ctx;
-            this.player = playerArg;
+            this.player = player;
         }
 
         public boolean isItemStack() {

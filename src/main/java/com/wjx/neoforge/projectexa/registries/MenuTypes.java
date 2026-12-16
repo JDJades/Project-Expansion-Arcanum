@@ -25,6 +25,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public class MenuTypes {
     public static final DeferredRegister<MenuType<?>> Registry = DeferredRegister.create(Registries.MENU, Main.MOD_ID);
 
+    public static final DeferredHolder<MenuType<?>, MenuType<ContainerEmcPricing>> EMC_PRICING = register("emc_pricing", (id, inv, buf) -> new ContainerEmcPricing(id, inv));
     public static final DeferredHolder<MenuType<?>, MenuType<ContainerStoneTable>> STONE_TABLE = register("stone_table", (id, inv, buf) -> new ContainerStoneTable(id, inv, buf.readBlockPos()));
     public static final DeferredHolder<MenuType<?>, MenuType<ContainerPersonalEmcWarehouse>> PERSONAL_EMC_WAREHOUSE = register("personal_emc_warehouse", ContainerPersonalEmcWarehouse::fromNetwork);
 

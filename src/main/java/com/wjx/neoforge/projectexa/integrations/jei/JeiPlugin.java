@@ -3,6 +3,7 @@ package com.wjx.neoforge.projectexa.integrations.jei;
 import com.wjx.neoforge.projectexa.Main;
 import com.wjx.neoforge.projectexa.gui.GUIArcaneTransmutationTablet;
 import com.wjx.neoforge.projectexa.gui.GUIStoneTable;
+import com.wjx.neoforge.projectexa.gui.GUIEmcPricing;
 import mezz.jei.api.gui.handlers.IGuiContainerHandler;
 import mezz.jei.api.registration.IGuiHandlerRegistration;
 import net.minecraft.world.inventory.*;
@@ -44,6 +45,12 @@ public class JeiPlugin implements IModPlugin {
     @Override
     public void registerGuiHandlers(IGuiHandlerRegistration registration) {
         registration.addGuiContainerHandler(GUIStoneTable.class, new StoneTableJeiHandler());
+        registration.addGuiContainerHandler(GUIEmcPricing.class, new IGuiContainerHandler<GUIEmcPricing>() {
+            @Override
+            public List<Rect2i> getGuiExtraAreas(GUIEmcPricing screen) {
+                return List.of(screen.getChangesArea());
+            }
+        });
         registration.addGuiContainerHandler(GUIArcaneTransmutationTablet.class, new IGuiContainerHandler<GUIArcaneTransmutationTablet>() {
             @Override
             public List<Rect2i> getGuiExtraAreas(GUIArcaneTransmutationTablet screen) {

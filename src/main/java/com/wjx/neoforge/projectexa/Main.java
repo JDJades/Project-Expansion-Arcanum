@@ -1,6 +1,7 @@
 package com.wjx.neoforge.projectexa;
 
 import com.wjx.neoforge.projectexa.config.Config;
+import com.wjx.neoforge.projectexa.events.RepairTalismanEvents;
 import com.wjx.neoforge.projectexa.net.PacketHandler;
 import com.wjx.neoforge.projectexa.net.packets.to_client.PacketJeiEmcConfig;
 import com.wjx.neoforge.projectexa.registries.*;
@@ -12,6 +13,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
@@ -49,6 +51,9 @@ public class Main {
         CreativeTabs.Registry.register(modEventBus);
         NeoForge.EVENT_BUS.addListener(this::serverTick);
         NeoForge.EVENT_BUS.addListener(this::onPlayerLogin);
+        if (ModList.get().isLoaded("touhou_little_maid")) {
+            NeoForge.EVENT_BUS.register(RepairTalismanEvents.class);
+        }
         Config.register(modContainer);
 
         Fuel.registerAll();

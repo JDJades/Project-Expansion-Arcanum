@@ -2,7 +2,8 @@
   "command.projectexa.console": "Console",
   "command.projectexa.player_only": "This command must be executed by a player.",
   "command.projectexa.reloading_emc": "Reloading EMC!",
+  "command.projectexa.reload_emc.fail": "EMC reload failed. See the server log.",
   "command.projectexa.reload_emc.warning": "This reload has not been tested extensively, but it seems to work. If things seem unstable, fully restart the world.",
-  "command.projectexa.reload_emc.success": "Successfully reloaded %s emc values in %s. Any open GUIs may need to be reopened to apply changes.",
+  "command.projectexa.reload_emc.success": "Reloaded %s EMC values in %s ms. Reopen any menus that still show old values.",
   "command.projectexa.reload.notice": "Restart or use %s when all changes are complete."
 }

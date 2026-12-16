@@ -1,6 +1,7 @@
 package com.wjx.neoforge.projectexa.net.packets.to_server;
 
 import com.wjx.neoforge.projectexa.Main;
+import com.wjx.neoforge.projectexa.gui.container.ContainerEmcPricing;
 import com.wjx.neoforge.projectexa.net.packets.IPacket;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
@@ -36,6 +37,7 @@ public record PacketJeiTransmute(ItemStack requested, int menuId, int destinatio
 
     @Override public void handle(IPayloadContext context) {
         if (!(context.player() instanceof ServerPlayer player) || player.isSpectator()
+                || player.containerMenu instanceof ContainerEmcPricing
                 || player.containerMenu.containerId != menuId || requested.isEmpty() || !player.containerMenu.stillValid(player)
                 || destination < -2 || destination > 8) return;
         boolean useCreativeCursor = creativeCursor && destination == -1 && player.isCreative()

@@ -16,7 +16,6 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
-import net.minecraft.network.chat.Style;
 import net.minecraft.server.level.ServerPlayer;
 
 import javax.annotation.Nullable;
@@ -83,7 +82,9 @@ public class CommandEMC {
     }
 
     private static Component formatEMC(BigInteger value) {
-        return Component.translatable(EMCFormat.wrap(value).force().ignoreShift().format()).setStyle(Style.EMPTY.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal(EMCFormat.formatForceLong(value))))).setStyle(ColorStyle.GRAY);
+        return Component.literal(EMCFormat.wrap(value).force().ignoreShift().format())
+                .setStyle(ColorStyle.GRAY.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT,
+                        Component.literal(EMCFormat.formatForceLong(value)))));
     }
 
     private static boolean compareUUID(CommandSourceStack source, ServerPlayer player) {
@@ -109,7 +110,7 @@ public class CommandEMC {
             if (compareUUID(ctx.getSource(), player)) {
                 sendSuccess(ctx.getSource(), Lang.Commands.EMC_GET_SUCCESS_SELF.translate(formatEMC(provider.getEmc())), false);
             } else {
-                sendSuccess(ctx.getSource(), Lang.Commands.EMC_GET_SUCCESS.translate(formatEMC(provider.getEmc())), true);
+                sendSuccess(ctx.getSource(), Lang.Commands.EMC_GET_SUCCESS.translate(player.getDisplayName(), formatEMC(provider.getEmc())), true);
             }
 
             return 1;
@@ -140,7 +141,7 @@ public class CommandEMC {
             }
         } catch (NumberFormatException ignore) {}
         if(value == null) {
-            ctx.getSource().sendFailure(Lang.Commands.EMC_INVALID.translateColored(ChatFormatting.RED));
+            ctx.getSource().sendFailure(Lang.Commands.EMC_INVALID.translateColored(ChatFormatting.RED, val));
             return 0;
         }
 
@@ -181,11 +182,11 @@ public class CommandEMC {
             case SET -> {
                 newEMC = value;
                 if (compareUUID(ctx.getSource(), player)) {
-                    sendSuccess(ctx.getSource(), Lang.Commands.EMC_SET_SUCCESS_SELF.translateColored(ChatFormatting.GREEN, formatEMC(value), formatEMC(newEMC)), false);
+                    sendSuccess(ctx.getSource(), Lang.Commands.EMC_SET_SUCCESS_SELF.translateColored(ChatFormatting.GREEN, formatEMC(newEMC)), false);
                 } else {
                     sendSuccess(ctx.getSource(), Lang.Commands.EMC_SET_SUCCESS.translateColored(ChatFormatting.GREEN, player.getDisplayName(), formatEMC(newEMC)), true);
                     if (Config.server.notifyCommandChanges.get()) {
-                        player.sendSystemMessage(Lang.Commands.EMC_REMOVE_SUCCESS.translate(formatEMC(newEMC), getSourceName(ctx.getSource())));
+                        player.sendSystemMessage(Lang.Commands.EMC_SET_NOTIFICATION.translate(formatEMC(newEMC), getSourceName(ctx.getSource())));
                     }
                 }
             }
@@ -203,7 +204,7 @@ public class CommandEMC {
                         sendSuccess(ctx.getSource(), Lang.Commands.EMC_TEST_SUCCESS.translateColored(ChatFormatting.GREEN, player.getScoreboardName(), formatEMC(value)), false);
                     else {
                         response = 0;
-                        ctx.getSource().sendFailure(Lang.Commands.KNOWLEDGE_TEST_FAIL_SELF.translateColored(ChatFormatting.RED, player.getScoreboardName(), formatEMC(value)));
+                        ctx.getSource().sendFailure(Lang.Commands.EMC_TEST_FAIL.translateColored(ChatFormatting.RED, player.getScoreboardName(), formatEMC(value)));
                     }
                 }
             }

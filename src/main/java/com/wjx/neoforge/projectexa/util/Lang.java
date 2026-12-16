@@ -255,6 +255,7 @@ public enum Lang implements ILangEntry {
         RELOADING_EMC("reloading_emc"),
         RELOAD_NOTICE("reload", "notice"),
         RELOAD_EMC_WARNING("reload_emc", "warning"),
+        RELOAD_EMC_FAIL("reload_emc", "fail"),
         RELOAD_EMC_SUCCESS("reload_emc", "success"),
 
         // Misc
