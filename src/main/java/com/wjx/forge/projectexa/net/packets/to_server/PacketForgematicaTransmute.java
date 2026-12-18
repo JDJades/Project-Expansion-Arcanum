@@ -36,6 +36,7 @@ public record PacketForgematicaTransmute(List<Demand> demands, boolean easyPlace
         this(demands, false);
     }
     public static final int MAX_MATERIALS = 4096;
+    public static final int MAX_PLACEMENT_BATCH = 4;
     private static final String MESSAGE_PREFIX = "text.projectexa.forgematica.";
 
     public record Demand(ItemStack stack, long needed, long shortage) {}
@@ -55,8 +56,11 @@ public record PacketForgematicaTransmute(List<Demand> demands, boolean easyPlace
     @Override
     public void handle(NetworkEvent.Context context) {
         ServerPlayer player = context.getSender();
-        if (player == null || player.isSpectator() || player.containerMenu != player.inventoryMenu
+        if (player == null) return;
+        if (player.isSpectator() || player.containerMenu != player.inventoryMenu
                 || !PacketOpenArcaneTransmutationTablet.hasTablet(player)) {
+            // A menu or equipment change can invalidate a request while it is in flight.
+            if (easyPlace) PacketHandler.sendTo(new PacketForgematicaTransmuteResult(null, true, false), player);
             return;
         }
 
@@ -246,8 +250,9 @@ public record PacketForgematicaTransmute(List<Demand> demands, boolean easyPlace
             stack.setTag(tag);
             demands.add(new Demand(stack, needed, shortage));
         }
-        if (easyPlace && (demands.size() != 1 || demands.get(0).needed() != 1 || demands.get(0).shortage() != 1)) {
-            throw new DecoderException("Invalid easy place demand");
+        if (easyPlace && (demands.size() != 1 || demands.get(0).needed() > MAX_PLACEMENT_BATCH
+                || demands.get(0).shortage() != demands.get(0).needed())) {
+            throw new DecoderException("Invalid placement demand");
         }
         return new PacketForgematicaTransmute(List.copyOf(demands), easyPlace);
     }

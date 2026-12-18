@@ -12,6 +12,8 @@
 		"ForgematicaMaterialListMixin",
 		"ForgematicaConfigMixin",
 		"ForgematicaEasyPlaceMixin",
+		"ForgematicaPrinterMixin",
+		"ForgematicaPrinterGuideMixin",
 		"ShutTheFuckUpMixin",
 		"KnowledgeSyncPKTMixin",
 		"KnowledgeSyncChangePKTMixin",

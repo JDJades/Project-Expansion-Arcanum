@@ -179,6 +179,8 @@ dependencies {
     runtimeOnly fg.deobf("curse.maven:polymorph-388800:${getProperty("polymorphVersion")}")
     compileOnly fg.deobf("curse.maven:forgematica-912441:${getProperty("forgematicaVersion")}")
     runtimeOnly fg.deobf("curse.maven:forgematica-912441:${getProperty("forgematicaVersion")}")
+    compileOnly fg.deobf("curse.maven:forgematicaprinter-1223456:${getProperty("forgematicaPrinterVersion")}")
+    runtimeOnly fg.deobf("curse.maven:forgematicaprinter-1223456:${getProperty("forgematicaPrinterVersion")}")
     compileOnly fg.deobf("curse.maven:mafglib-910766:${getProperty("mafglibVersion")}")
     runtimeOnly fg.deobf("curse.maven:mafglib-910766:${getProperty("mafglibVersion")}")
 
