@@ -687,6 +687,7 @@
   "curios.identifier.klein_star": "卡莱恩能量之星",
   "key.categories.projectexa": "Project Expansion: Arcanum",
   "key.projectexa.open_arcane_transmutation_table": "打开转化桌",
+  "key.projectexa.open_emc_pricing": "打开 EMC 定价界面",
   "jei.projectexa.transfer.to_arcane_transmutation_table": "转移到奥术转化桌合成",
   "jei.projectexa.transfer.materials_ready": "材料齐全（背包 + EMC 转化）",
   "jei.projectexa.transfer.materials_missing": "缺少材料：%s 个合成栏位（未学习或 EMC 不足也视为缺失）",

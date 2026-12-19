@@ -16,10 +16,16 @@ public record EmcSearchRange(long minimum, long maximum) {
         }
         if (target < 0) return EMPTY;
 
-        // EMC values are integers, so fractional differences cannot match.
-        long tolerance = target / 10;
-        long maximum = target + Math.min(tolerance, Long.MAX_VALUE - target);
-        return new EmcSearchRange(target - tolerance, maximum);
+        long minimum = target - target / 5;
+
+        // Keep the leading digit and fill the remaining places with nines.
+        long place = 1;
+        while (place <= target / 10) {
+            place *= 10;
+        }
+        long upwardRange = place - 1 - target % place;
+        long maximum = target + Math.min(upwardRange, Long.MAX_VALUE - target);
+        return new EmcSearchRange(minimum, maximum);
     }
 
     public boolean contains(long emc) {

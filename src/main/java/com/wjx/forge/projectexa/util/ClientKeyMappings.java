@@ -12,6 +12,9 @@ import org.lwjgl.glfw.GLFW;
 
 @Mod.EventBusSubscriber(modid = Main.MOD_ID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)
 public final class ClientKeyMappings {
+    public static final KeyMapping OPEN_EMC_PRICING = new KeyMapping(
+            "key.projectexa.open_emc_pricing", KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_L, "key.categories.projectexa");
     public static final KeyMapping OPEN_ARCANE_TRANSMUTATION_TABLE = new KeyMapping(
             "key.projectexa.open_arcane_transmutation_table",
             KeyConflictContext.IN_GAME,
@@ -26,5 +29,6 @@ public final class ClientKeyMappings {
     @SubscribeEvent
     public static void register(RegisterKeyMappingsEvent event) {
         event.register(OPEN_ARCANE_TRANSMUTATION_TABLE);
+        event.register(OPEN_EMC_PRICING);
     }
 }

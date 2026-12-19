@@ -17,10 +17,14 @@ public final class CommandEmcGui {
                 .requires(ContainerEmcPricing::canEdit)
                 .executes(context -> {
                     ServerPlayer player = context.getSource().getPlayerOrException();
-                    NetworkHooks.openScreen(player, new SimpleMenuProvider(
-                            (id, inventory, owner) -> new ContainerEmcPricing(id, inventory),
-                            Component.translatable("gui.projectexa.emc_pricing.title")));
+                    open(player);
                     return 1;
                 });
+    }
+
+    public static void open(ServerPlayer player) {
+        NetworkHooks.openScreen(player, new SimpleMenuProvider(
+                (id, inventory, owner) -> new ContainerEmcPricing(id, inventory),
+                Component.translatable("gui.projectexa.emc_pricing.title")));
     }
 }

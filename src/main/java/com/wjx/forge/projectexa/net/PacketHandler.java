@@ -8,6 +8,7 @@ import com.wjx.forge.projectexa.net.packets.to_server.PacketArcaneSmithingTransf
 import com.wjx.forge.projectexa.net.packets.to_server.PacketCreateTeleportDestination;
 import com.wjx.forge.projectexa.net.packets.to_server.PacketDeleteTeleportDestination;
 import com.wjx.forge.projectexa.net.packets.to_server.PacketEmcPricingAction;
+import com.wjx.forge.projectexa.net.packets.to_server.PacketOpenEmcPricing;
 import com.wjx.forge.projectexa.net.packets.to_server.PacketTeleportBack;
 import com.wjx.forge.projectexa.net.packets.to_server.PacketTeleportToDestination;
 import com.wjx.forge.projectexa.net.packets.to_server.PacketArcaneTransmutationTabletOutputUpdate;
@@ -93,6 +94,7 @@ public class PacketHandler {
         registerServerToClient(PacketEmcPricingReload.class, PacketEmcPricingReload::decode);
         registerClientToServer(PacketTerraCurioRecipeTransmutation.class, PacketTerraCurioRecipeTransmutation::decode);
         registerClientToServer(PacketTransmutationQuickMove.class, PacketTransmutationQuickMove::decode);
+        registerClientToServer(PacketOpenEmcPricing.class, PacketOpenEmcPricing::decode);
     }
 
     private static <MSG extends IPacket> void registerClientToServer(Class<MSG> type, Function<FriendlyByteBuf, MSG> decoder) {
