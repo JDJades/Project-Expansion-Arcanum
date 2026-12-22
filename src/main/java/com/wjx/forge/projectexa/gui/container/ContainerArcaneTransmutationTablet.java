@@ -229,7 +229,8 @@ public class ContainerArcaneTransmutationTablet extends PEHandContainer {
         private void onTake(Player player, ItemStack stack, ItemStack craftedStack) {
             original.onTake(player, stack);
             if ((index == SMITHING + 3 || index == STONECUTTING + 1)
-                    && transmutationInventory.isServer() && IEMCProxy.INSTANCE.hasValue(craftedStack)) {
+                    && transmutationInventory.isServer() && Util.canAutoLearnCraftingResult(craftedStack)
+                    && IEMCProxy.INSTANCE.hasValue(craftedStack)) {
                 transmutationInventory.handleKnowledge(craftedStack);
             }
         }

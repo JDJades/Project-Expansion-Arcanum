@@ -43,7 +43,7 @@ public class PXResultSlot extends ResultSlot {
     }
 
     private void learnResult(ItemStack stack) {
-        if (!player.level().isClientSide && IEMCProxy.INSTANCE.hasValue(stack)) {
+        if (!player.level().isClientSide && Util.canAutoLearnCraftingResult(stack) && IEMCProxy.INSTANCE.hasValue(stack)) {
             tablet.transmutationInventory.handleKnowledge(stack);
         }
     }

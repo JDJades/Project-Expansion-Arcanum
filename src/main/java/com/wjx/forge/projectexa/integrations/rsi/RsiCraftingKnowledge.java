@@ -31,7 +31,7 @@ public final class RsiCraftingKnowledge {
         for (var product : event.producedItems().entrySet()) {
             if (product.getValue() <= 0) continue;
             ItemStack stack = RsiItemIdentity.toStack(product.getKey());
-            if (stack.isEmpty()) continue;
+            if (!Util.canAutoLearnCraftingResult(stack)) continue;
             ItemStack cleanStack = Util.cleanStack(stack);
             if (cleanStack.isEmpty() || IEMCProxy.INSTANCE.getValue(cleanStack) <= 0) continue;
             ItemInfo raw = ItemInfo.fromStack(stack);

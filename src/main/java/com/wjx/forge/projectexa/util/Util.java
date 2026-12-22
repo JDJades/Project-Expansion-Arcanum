@@ -10,6 +10,7 @@ import moze_intel.projecte.api.event.PlayerAttemptLearnEvent;
 import moze_intel.projecte.api.proxy.IEMCProxy;
 import moze_intel.projecte.emc.nbt.NBTManager;
 import moze_intel.projecte.gameObjs.items.IFireProtector;
+import moze_intel.projecte.gameObjs.items.Tome;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.RegistryAccess;
@@ -69,6 +70,11 @@ public class Util {
         ItemStack stackCopy = ItemHandlerHelper.copyStackWithSize(stack, 1);
         if (stackCopy.isDamageableItem()) stackCopy.setDamageValue(0);
         return NBTManager.getPersistentInfo(ItemInfo.fromStack(stackCopy)).createStack();
+    }
+
+    public static boolean canAutoLearnCraftingResult(ItemStack stack) {
+        // Learning a Tome unlocks all knowledge, so leave that to manual transmutation.
+        return !stack.isEmpty() && !(stack.getItem() instanceof Tome);
     }
 
     public static AddKnowledgeResult addKnowledge(Player player, IKnowledgeProvider provider, Item rawItem, Item cleanItem) {
